@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة درجات مسار بولونيا | Bologna Grade Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6e6e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 10v6M2 10l10-5 10 5-10 5z'/%3E%3Cpath d='M6 12v5c3 3 9 3 12 0v-5'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    /* Explicit Light & Dark Themes (requested by user) */
+    html[data-theme="light"] {
+      --bg: #f3f6f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #526071;
+      --line: #dde4ec;
+      --line-soft: #eaf0f6;
+      --brand: #0f6e6e;
+      --brand-hover: #0b5959;
+      --brand-ink: #ffffff;
+      --brand-bg: #e6f3f3;
+      --ok: #15803d;
+      --ok-bg: #e7f6ec;
+      --warn: #b45309;
+      --warn-bg: #fef3dc;
+      --bad: #b91c1c;
+      --bad-bg: #fdecec;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1419;
+      --surface: #182028;
+      --surface-soft: #12181f;
+      --ink: #f1f5f9;
+      --ink-muted: #9aa7b8;
+      --line: #283340;
+      --line-soft: #202934;
+      --brand: #2db6b6;
+      --brand-hover: #42c9c9;
+      --brand-ink: #062424;
+      --brand-bg: rgba(45, 182, 182, 0.14);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.15);
+      --bad: #f87171;
+      --bad-bg: rgba(248, 113, 113, 0.14);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.2);
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "IBM Plex Sans Arabic", "Cairo", Tahoma, Arial, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .soft-box {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .field {
+      width: 100%;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field:focus {
+      outline: none;
+      background-color: var(--surface);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-bg);
+    }
+
+    .field::placeholder {
+      color: var(--ink-muted);
+      opacity: 0.72;
+    }
+
+    .btn-primary {
+      background-color: var(--brand);
+      color: var(--brand-ink);
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { background-color: var(--brand-hover); }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-ghost {
+      background-color: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .icon-btn {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .pill-tab {
+      color: var(--ink-muted);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-tab:hover { color: var(--ink); }
+    .pill-tab.active {
+      background-color: var(--brand-bg);
+      color: var(--brand);
+    }
+
+    .sem-chip {
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .sem-chip:hover { color: var(--ink); border-color: var(--brand); }
+    .sem-chip.active {
+      background-color: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background-color: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background-color: var(--warn-bg); color: var(--warn); }
+    .badge-bad { background-color: var(--bad-bg); color: var(--bad); }
+    .badge-brand { background-color: var(--brand-bg); color: var(--brand); }
+    .badge-muted { background-color: var(--surface-soft); color: var(--ink-muted); border: 1px solid var(--line); }
+
+    /* Direction-aware toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background-color: var(--line);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .switch-track::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+    html[dir="rtl"] .switch-track::before { right: 3px; }
+    html[dir="rtl"] .switch input:checked + .switch-track::before { transform: translateX(-18px); }
+    html[dir="ltr"] .switch-track::before { left: 3px; }
+    html[dir="ltr"] .switch input:checked + .switch-track::before { transform: translateX(18px); }
+    .switch input:checked + .switch-track { background-color: var(--brand); }
+
+    input[type="range"] { accent-color: var(--brand); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .fade-in { animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .progress-track {
+      background-color: var(--line-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .divider { border-color: var(--line-soft); }
+    .text-muted { color: var(--ink-muted); }
+
+    /* Print Styling */
+    @media print {
+      .no-print { display: none !important; }
+      html[data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-soft: #f8fafc;
+        --ink: #0f172a;
+        --ink-muted: #475569;
+        --line: #cbd5e1;
+        --line-soft: #e2e8f0;
+      }
+      body { background: #fff !important; color: #0f172a !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+
+    <!-- ================= TOP BAR ================= -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--brand-bg); color: var(--brand);" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="t-title" class="text-lg sm:text-xl font-bold leading-tight truncate">حاسبة مسار بولونيا</h1>
+          <p id="t-subtitle" class="text-xs text-muted truncate">وزارة التعليم العالي والبحث العلمي العراقية • ECTS</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 no-print">
+        <!-- Language Toggle -->
+        <button id="btn-lang" type="button" class="icon-btn px-3 h-9 text-xs font-bold inline-flex items-center gap-1.5" aria-label="Switch Language">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span id="lbl-lang">EN</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme" type="button" class="icon-btn px-3 h-9 text-xs font-bold inline-flex items-center gap-1.5" aria-label="Toggle Theme">
+          <span id="icon-theme"></span>
+          <span id="lbl-theme">ليلي</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= MAIN NAVIGATION ================= -->
+    <nav class="card p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar no-print" aria-label="Navigation">
+      <button type="button" data-tab="courses" class="pill-tab active flex-1 px-3 py-2 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span data-i18n="tab_courses">موادي ومعدلي</span>
+      </button>
+      <button type="button" data-tab="needed" class="pill-tab flex-1 px-3 py-2 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span data-i18n="tab_needed">كم أحتاج بالفاينل؟</span>
+      </button>
+      <button type="button" data-tab="guide" class="pill-tab flex-1 px-3 py-2 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span data-i18n="tab_guide">سلم التقديرات والقوانين</span>
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: MY COURSES & GPA / CGPA ================= -->
+    <section id="view-courses" class="space-y-4 fade-in">
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-muted" data-i18n="kpi_gpa">المعدل الفصلي (GPA)</span>
+            <span id="kpi-gpa-badge" class="badge badge-muted">—</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpi-gpa" class="text-2xl sm:text-3xl font-bold tabular-nums">0.00</span>
+            <span class="text-xs text-muted">/ 100</span>
+          </div>
+          <div id="kpi-gpa-sub" class="text-xs text-muted tabular-nums"></div>
+        </div>
+
+        <div class="card p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-muted" data-i18n="kpi_cgpa">المعدل التراكمي (CGPA)</span>
+            <span id="kpi-cgpa-badge" class="badge badge-muted">—</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpi-cgpa" class="text-2xl sm:text-3xl font-bold tabular-nums">0.00</span>
+            <span class="text-xs text-muted">/ 100</span>
+          </div>
+          <div id="kpi-cgpa-sub" class="text-xs text-muted tabular-nums"></div>
+        </div>
+
+        <div class="card p-4 space-y-1.5">
+          <span class="text-xs font-semibold text-muted block" data-i18n="kpi_ects">وحدات الفصل (ECTS)</span>
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpi-ects" class="text-2xl sm:text-3xl font-bold tabular-nums">0</span>
+            <span class="text-xs text-muted">/ 30</span>
+          </div>
+          <div id="kpi-ects-sub" class="text-xs text-muted tabular-nums"></div>
+        </div>
+
+        <div class="card p-4 space-y-1.5">
+          <span class="text-xs font-semibold text-muted block" data-i18n="kpi_status">ملخص المواد</span>
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span class="text-2xl sm:text-3xl font-bold tabular-nums" style="color: var(--ok);" id="kpi-passed">0</span>
+            <span class="text-xs text-muted" data-i18n="passed_lbl">ناجحة</span>
+            <span id="kpi-failed-wrap" class="hidden text-xs font-bold tabular-nums" style="color: var(--bad);">• <span id="kpi-failed">0</span> <span data-i18n="failed_lbl">راسبة</span></span>
+          </div>
+          <div id="kpi-grace-sub" class="text-xs text-muted tabular-nums"></div>
+        </div>
+      </div>
+
+      <!-- Semester Selector Strip -->
+      <div class="card p-3 sm:px-4 flex flex-wrap items-center justify-between gap-2.5 no-print">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full" id="semester-chips"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-rename-sem" type="button" class="btn-ghost px-2.5 py-1.5 text-xs" data-i18n="rename_sem">تسمية</button>
+          <button id="btn-delete-sem" type="button" class="btn-ghost px-2.5 py-1.5 text-xs" style="color: var(--bad);" data-i18n="delete_sem">حذف الفصل</button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Course Card -->
+      <form id="course-form" class="card p-4 sm:p-5 space-y-4 no-print" autocomplete="off">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="form-heading" class="text-sm sm:text-base font-bold" data-i18n="add_course_title">إضافة مادة دراسية</h2>
+            <p class="text-xs text-muted" data-i18n="add_course_hint">تُحفظ المواد والدرجات تلقائياً في متصفحك عند الإضافة.</p>
+          </div>
+
+          <!-- Input mode toggle -->
+          <div class="inline-flex p-1 rounded-xl" style="background-color: var(--surface-soft); border: 1px solid var(--line);" role="group">
+            <button id="mode-detailed" type="button" class="px-3 py-1 rounded-lg text-xs font-bold transition-colors" data-i18n="mode_detailed">تفصيلي 40/10/50</button>
+            <button id="mode-simple" type="button" class="px-3 py-1 rounded-lg text-xs font-bold transition-colors" data-i18n="mode_simple">مباشر من 100</button>
+          </div>
+        </div>
+
+        <!-- Core fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label for="f-name" class="block text-xs font-semibold text-muted mb-1" data-i18n="lbl_course_name">اسم المادة الدراسية *</label>
+            <input id="f-name" type="text" class="field" required />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="f-ects" class="block text-xs font-semibold text-muted mb-1" data-i18n="lbl_ects">الوحدات (ECTS) *</label>
+            <input id="f-ects" type="number" min="1" max="30" step="1" value="5" class="field text-center tabular-nums font-semibold" required />
+          </div>
+
+          <!-- Simple final grade input -->
+          <div id="simple-grade-wrap" class="hidden sm:col-span-4">
+            <label for="f-score" class="block text-xs font-semibold text-muted mb-1" data-i18n="lbl_direct_score">الدرجة النهائية (0 - 100) *</label>
+            <input id="f-score" type="number" min="0" max="100" step="0.5" placeholder="0 - 100" class="field text-center tabular-nums font-bold" />
+          </div>
+
+          <!-- Detailed 40/10/50 inputs -->
+          <div id="detailed-grade-wrap" class="sm:col-span-12 grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div>
+              <label for="f-formative" class="block text-xs font-semibold text-muted mb-1" data-i18n="lbl_formative">التكويني (من 40)</label>
+              <input id="f-formative" type="number" min="0" max="40" step="0.5" placeholder="0 - 40" class="field text-center tabular-nums font-semibold" />
+            </div>
+            <div>
+              <label for="f-midterm" class="block text-xs font-semibold text-muted mb-1" data-i18n="lbl_midterm">نصف الفصل (من 10)</label>
+              <input id="f-midterm" type="number" min="0" max="10" step="0.5" placeholder="0 - 10" class="field text-center tabular-nums font-semibold" />
+            </div>
+            <div>
+              <label for="f-final" class="block text-xs font-semibold text-muted mb-1" data-i18n="lbl_final">النهائي (من 50)</label>
+              <input id="f-final" type="number" min="0" max="50" step="0.5" placeholder="0 - 50" class="field text-center tabular-nums font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview + Submit Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+          <div id="form-preview" class="text-xs sm:text-sm flex items-center gap-2 flex-wrap text-muted"></div>
+
+          <div class="flex items-center gap-2 justify-end">
+            <button id="btn-cancel-edit" type="button" class="hidden btn-ghost px-4 py-2 text-xs sm:text-sm" data-i18n="cancel">إلغاء</button>
+            <button id="btn-submit-course" type="submit" class="btn-primary px-5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span id="lbl-submit-course" data-i18n="add_and_save">إضافة وحفظ</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Saved Courses List -->
+      <div class="card overflow-hidden">
+        <!-- Print-only Header -->
+        <div class="hidden print:flex items-center justify-between p-4 border-b divider">
+          <div>
+            <h2 id="print-title" class="text-base font-bold"></h2>
+            <p id="print-meta" class="text-xs text-muted"></p>
+          </div>
+          <div class="text-xs tabular-nums space-y-0.5">
+            <div id="print-gpa"></div>
+            <div id="print-cgpa"></div>
+          </div>
+        </div>
+
+        <!-- List Toolbar -->
+        <div class="px-4 py-3 border-b divider flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h3 id="courses-list-title" class="text-sm font-bold"></h3>
+            <span id="save-indicator" class="badge badge-ok">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="lbl-saved"></span>
+            </span>
+          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold">
+            <span class="switch">
+              <input id="toggle-grace" type="checkbox" />
+              <span class="switch-track"></span>
+            </span>
+            <span data-i18n="grace_toggle">قرار المعالجة (حتى 5 درجات)</span>
+          </label>
+        </div>
+
+        <!-- Desktop Header -->
+        <div id="courses-head" class="hidden md:grid grid-cols-[2.2fr_0.7fr_0.8fr_0.8fr_0.8fr_0.85fr_1.2fr_82px] gap-2 px-4 py-2.5 text-xs font-semibold text-muted border-b divider" style="background-color: var(--surface-soft);"></div>
+
+        <!-- Rows -->
+        <div id="courses-body" class="divide-y divider"></div>
+
+        <!-- Friendly Empty State -->
+        <div id="courses-empty" class="hidden py-12 px-6 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background-color: var(--brand-bg); color: var(--brand);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm font-bold" data-i18n="empty_title">لا توجد مواد دراسية بعد</p>
+            <p class="text-xs text-muted max-w-sm mx-auto" data-i18n="empty_desc">أضف موادك الدراسية من النموذج أعلاه ليتم حساب معدلك وحفظ بياناتك تلقائياً على هذا الجهاز.</p>
+          </div>
+          <button id="btn-load-demo" type="button" class="btn-ghost px-4 py-2 text-xs" data-i18n="load_demo">أو جرّب مثالاً جاهزاً (4 مواد)</button>
+        </div>
+
+        <!-- Utility Footer Bar -->
+        <div class="px-4 py-3 border-t divider flex flex-wrap items-center justify-between gap-2 no-print" style="background-color: var(--surface-soft);">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-csv" type="button" class="btn-ghost px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="export_csv">تصدير Excel (CSV)</span>
+            </button>
+            <button id="btn-print" type="button" class="btn-ghost px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-i18n="print_btn">طباعة</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-backup" type="button" class="btn-ghost px-3 py-1.5 text-xs" data-i18n="backup_json">حفظ نسخة احتياطية</button>
+            <label class="btn-ghost px-3 py-1.5 text-xs cursor-pointer inline-flex items-center">
+              <span data-i18n="restore_json">استعادة نسخة</span>
+              <input id="input-restore" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graduation Progress Card (Compact, always clear) -->
+      <div class="card p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+        <div class="flex-1 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold" data-i18n="grad_progress">التقدم نحو التخرج (مجموع جميع الفصول)</span>
+            <span id="grad-ects-text" class="tabular-nums text-muted font-semibold"></span>
+          </div>
+          <div class="progress-track h-2.5 w-full">
+            <div id="grad-bar" class="progress-fill" style="width:0%; background-color: var(--brand);"></div>
+          </div>
+        </div>
+        <select id="sel-program-ects" class="field sm:w-56 text-xs font-semibold no-print" aria-label="Program credits">
+          <option value="120" data-i18n-opt="prog_120">دبلوم تقني (120 وحدة)</option>
+          <option value="180" data-i18n-opt="prog_180">بكالوريوس 3 سنوات (180)</option>
+          <option value="240" selected data-i18n-opt="prog_240">بكالوريوس 4 سنوات (240)</option>
+          <option value="300" data-i18n-opt="prog_300">هندسة معمارية / صيدلة (300)</option>
+          <option value="360" data-i18n-opt="prog_360">طب عام (360)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: NEEDED IN FINAL ================= -->
+    <section id="view-needed" class="hidden space-y-4 fade-in">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="card p-5 md:col-span-5 space-y-5">
+          <div>
+            <h2 class="text-base font-bold" data-i18n="needed_title">حاسبة «كم أحتاج بالفاينل؟»</h2>
+            <p class="text-xs text-muted mt-0.5" data-i18n="needed_sub">أدخل درجتك بالتكويني ونصف الفصل لمعرفة الدرجة المطلوبة في الامتحان النهائي (من 50).</p>
+          </div>
+
+          <div class="space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="n-formative" class="font-semibold" data-i18n="lbl_formative">التكويني (من 40)</label>
+                <span class="font-bold tabular-nums" style="color: var(--brand);"><span id="n-formative-val">28</span> / 40</span>
+              </div>
+              <input id="n-formative" type="range" min="0" max="40" step="0.5" value="28" class="w-full" />
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="text-muted" data-i18n="entry_rule_short">الحد الأدنى لدخول النهائي: 14 (35%)</span>
+                <span id="n-elig-badge" class="badge badge-ok"></span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <label for="n-midterm" class="font-semibold" data-i18n="lbl_midterm">نصف الفصل (من 10)</label>
+                <span class="font-bold tabular-nums" style="color: var(--brand);"><span id="n-midterm-val">7</span> / 10</span>
+              </div>
+              <input id="n-midterm" type="range" min="0" max="10" step="0.5" value="7" class="w-full" />
+            </div>
+          </div>
+
+          <div class="soft-box p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-muted" data-i18n="prefinal_lbl">المجموع قبل النهائي</div>
+              <div class="text-2xl font-bold tabular-nums"><span id="n-prefinal">35</span> <span class="text-xs font-normal text-muted">/ 50</span></div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-muted" data-i18n="max_possible_lbl">أعلى درجة ممكنة</div>
+              <div id="n-max" class="text-2xl font-bold tabular-nums" style="color: var(--brand);">85</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5 md:col-span-7 space-y-3">
+          <h3 class="text-base font-bold" data-i18n="req_heading">الدرجة المطلوبة في الامتحان النهائي (من 50)</h3>
+          <div id="n-warn" class="hidden p-3.5 rounded-xl text-xs font-semibold" style="background-color: var(--bad-bg); color: var(--bad);"></div>
+          <div id="n-rows" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: GUIDE & OFFICIAL RULES ================= -->
+    <section id="view-guide" class="hidden space-y-4 fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card overflow-hidden lg:col-span-7">
+          <div class="p-4 border-b divider">
+            <h2 class="text-base font-bold" data-i18n="scale_title">سلم التقديرات — مسار بولونيا (العراق)</h2>
+            <p class="text-xs text-muted mt-0.5" data-i18n="scale_sub">وفق دليل اعتماد مسار بولونيا لوزارة التعليم العالي والبحث العلمي</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm">
+              <thead style="background-color: var(--surface-soft);" class="border-b divider text-muted">
+                <tr>
+                  <th class="px-4 py-2.5 text-start font-semibold" data-i18n="th_code">الرمز</th>
+                  <th class="px-4 py-2.5 text-start font-semibold" data-i18n="th_grade">التقدير</th>
+                  <th class="px-4 py-2.5 text-center font-semibold" data-i18n="th_range">الدرجة (%)</th>
+                  <th class="px-4 py-2.5 text-center font-semibold" data-i18n="th_pts">النقاط (5.0)</th>
+                </tr>
+              </thead>
+              <tbody id="guide-table-body" class="divide-y divider"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card p-5 lg:col-span-5 space-y-3">
+          <h2 class="text-base font-bold" data-i18n="rules_title">أهم القواعد المعتمدة</h2>
+          <div id="guide-rules-list" class="space-y-2.5 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-muted py-2">
+      <span data-i18n="footer_note">تُخزَّن بياناتك محلياً على جهازك فقط — لا تُرسل إلى أي خادم خارجي.</span>
+    </footer>
+  </div>
+
+  <!-- Custom Modal (rename semester / confirm delete — iframe safe!) -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 no-print" style="background-color: rgba(0, 0, 0, 0.45);">
+    <div class="card w-full max-w-sm p-5 space-y-4">
+      <h3 id="modal-title" class="text-base font-bold"></h3>
+      <div id="modal-body" class="space-y-2 text-sm"></div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="modal-cancel" type="button" class="btn-ghost px-4 py-1.5 text-xs sm:text-sm"></button>
+        <button id="modal-confirm" type="button" class="btn-primary px-4 py-1.5 text-xs sm:text-sm"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg no-print" style="background-color: var(--ink); color: var(--surface);"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "iq_bologna_calc_v2";
+
+      const I18N = {
+        ar: {
+          title: "حاسبة مسار بولونيا",
+          subtitle: "وزارة التعليم العالي والبحث العلمي العراقية • ECTS",
+          lang_btn: "EN",
+          theme_dark: "ليلي",
+          theme_light: "نهاري",
+          tab_courses: "موادي ومعدلي",
+          tab_needed: "كم أحتاج بالفاينل؟",
+          tab_guide: "سلم التقديرات والقوانين",
+          kpi_gpa: "المعدل الفصلي (GPA)",
+          kpi_cgpa: "المعدل التراكمي (CGPA)",
+          kpi_ects: "وحدات الفصل (ECTS)",
+          kpi_status: "ملخص المواد",
+          passed_lbl: "ناجحة",
+          failed_lbl: "راسبة",
+          rename_sem: "تسمية",
+          delete_sem: "حذف الفصل",
+          new_sem: "+ فصل جديد",
+          sem_default: "الفصل",
+          add_course_title: "إضافة مادة دراسية",
+          edit_course_title: "تعديل المادة الدراسية",
+          add_course_hint: "تُحفظ المواد والدرجات تلقائياً في متصفحك عند الإضافة.",
+          mode_detailed: "تفصيلي 40/10/50",
+          mode_simple: "مباشر من 100",
+          lbl_course_name: "اسم المادة الدراسية *",
+          ph_course_name: "مثال: رياضيات هندسية، البرمجة، التشريح...",
+          lbl_ects: "الوحدات (ECTS) *",
+          lbl_direct_score: "الدرجة النهائية (0 - 100) *",
+          lbl_formative: "التكويني (من 40)",
+          lbl_midterm: "نصف الفصل (من 10)",
+          lbl_final: "النهائي (من 50)",
+          add_and_save: "إضافة وحفظ",
+          save_changes: "حفظ التعديل",
+          cancel: "إلغاء",
+          saved_label: "محفوظ تلقائياً",
+          grace_toggle: "قرار المعالجة (حتى 5 درجات)",
+          empty_title: "لا توجد مواد دراسية بعد",
+          empty_desc: "أضف موادك الدراسية من النموذج أعلاه ليتم حساب معدلك وحفظ بياناتك تلقائياً على هذا الجهاز.",
+          load_demo: "أو جرّب مثالاً جاهزاً (4 مواد)",
+          export_csv: "تصدير Excel (CSV)",
+          print_btn: "طباعة",
+          backup_json: "حفظ نسخة احتياطية",
+          restore_json: "استعادة نسخة",
+          grad_progress: "التقدم نحو التخرج (مجموع جميع الفصول)",
+          prog_120: "دبلوم تقني (120 وحدة)",
+          prog_180: "بكالوريوس 3 سنوات (180)",
+          prog_240: "بكالوريوس 4 سنوات (240)",
+          prog_300: "هندسة معمارية / صيدلة (300)",
+          prog_360: "طب عام (360)",
+          th_name: "المادة",
+          th_ects: "الوحدات",
+          th_f: "تكويني",
+          th_m: "نصفي",
+          th_fin: "نهائي",
+          th_total: "الدرجة",
+          th_grade: "التقدير",
+          th_actions: "إجراء",
+          th_code: "الرمز",
+          th_range: "الدرجة (%)",
+          th_pts: "النقاط (5.0)",
+          edit: "تعديل",
+          delete: "حذف",
+          confirm: "تأكيد",
+          save: "حفظ",
+          courses_count: (n) => `المواد المسجلة (${n})`,
+          workload_txt: (h) => `عبء العمل: ${h} ساعة`,
+          pt5_txt: (v) => `مكافئ 5.0: ${v}`,
+          before_grace: (v) => `قبل القرار: ${v}`,
+          grace_used_txt: (u) => `المعالجة: ${u} / 5 مستخدمة`,
+          grace_off_txt: "المعالجة غير مفعّلة",
+          all_sems_txt: (n, e) => `${n === 1 ? "فصل واحد" : n === 2 ? "فصلان" : n + " فصول"} • ${e} وحدة`,
+          grad_txt: (done, tot, pct) => `${done} من ${tot} وحدة (${pct}%)`,
+          not_eligible: "غير مؤهل (<14)",
+          not_eligible_warn: "التقييم التكويني أقل من 14/40 (شرط 35%) — لا يحق دخول النهائي.",
+          grace_pass: (n) => `مقبول بقرار (+${n})`,
+          needed_title: "حاسبة «كم أحتاج بالفاينل؟»",
+          needed_sub: "أدخل درجتك بالتكويني ونصف الفصل لمعرفة الدرجة المطلوبة في الامتحان النهائي (من 50).",
+          entry_rule_short: "الحد الأدنى لدخول النهائي: 14 (35%)",
+          eligible_ok: "مؤهل للنهائي",
+          eligible_no: (diff) => `ينقصك ${diff} بالتكويني`,
+          prefinal_lbl: "المجموع قبل النهائي",
+          max_possible_lbl: "أعلى درجة ممكنة",
+          req_heading: "الدرجة المطلوبة في الامتحان النهائي (من 50)",
+          guaranteed: "مضمون! (0 / 50)",
+          impossible: (need) => `غير ممكن (${need} / 50)`,
+          not_elig_short: "غير مؤهل",
+          scale_title: "سلم التقديرات — مسار بولونيا (العراق)",
+          scale_sub: "وفق دليل اعتماد مسار بولونيا لوزارة التعليم العالي والبحث العلمي",
+          rules_title: "أهم القواعد المعتمدة",
+          footer_note: "تُخزَّن بياناتك محلياً على جهازك فقط — لا تُرسل إلى أي خادم خارجي.",
+          toast_added: "تمت إضافة المادة وحفظها",
+          toast_updated: "تم تحديث المادة بنجاح",
+          toast_deleted: "تم حذف المادة",
+          toast_sem_added: "تم إنشاء فصل دراسي جديد",
+          toast_csv: "تم تصدير ملف CSV بنجاح",
+          toast_backup: "تم تنزيل النسخة الاحتياطية",
+          toast_restored: "تمت استعادة البيانات بنجاح",
+          toast_restore_err: "ملف النسخة الاحتياطية غير صالح",
+          toast_demo: "تم تحميل 4 مواد تجريبية",
+          toast_only_sem: "يجب أن يبقى فصل دراسي واحد على الأقل",
+          modal_rename_title: "تغيير اسم الفصل",
+          modal_rename_ph: "مثال: المرحلة الأولى — الفصل الأول",
+          modal_del_course_title: "حذف المادة؟",
+          modal_del_course_msg: (n) => `هل تريد حذف «${n}»؟`,
+          modal_del_sem_title: "حذف الفصل الدراسي؟",
+          modal_del_sem_msg: (n, c) => `سيتم حذف «${n}» مع جميع مواده (${c}).`,
+          print_title: (s) => `كشف درجات: ${s}`,
+          print_meta: (d) => `نظام مسار بولونيا (ECTS) • ${d}`,
+          grade_names: {
+            A: "امتياز", B: "جيد جداً", C: "جيد", D: "متوسط", E: "مقبول", FX: "راسب (معالجة)", F: "راسب"
+          },
+          target_labels: {
+            50: "مقبول (نجاح)", 60: "متوسط", 70: "جيد", 80: "جيد جداً", 90: "امتياز"
+          },
+          rules: [
+            { t: "1. تقسيم درجة المادة (100 درجة)", d: "40% تقييم تكويني • 10% امتحان نصف الفصل • 50% امتحان نهائي." },
+            { t: "2. شرط دخول الامتحان النهائي", d: "يجب الحصول على 35% من التقييم التكويني (14 درجة من 40 على الأقل) مع استيفاء الدوام." },
+            { t: "3. حساب المعدل (GPA / CGPA)", d: "مجموع (الدرجة × وحدات ECTS) مقسوماً على مجموع وحدات ECTS." },
+            { t: "4. قرار المعالجة (درجات القرار)", d: "حتى 5 درجات لرفع المواد بين 45–49 إلى 50 (مقبول بقرار) وفق التعليمات الوزارية." },
+            { t: "5. وحدات التخرج وعبء العمل", d: "30 وحدة للفصل • 60 وحدة للمرحلة • 240 وحدة لبكالوريوس 4 سنوات (كل وحدة = 25 ساعة)." }
+          ],
+          demo_courses: [
+            { name: "رياضيات هندسية", ects: 6, formative: 31, midterm: 8, final: 40 },
+            { name: "البرمجة المهيكلة", ects: 6, formative: 35, midterm: 9, final: 44 },
+            { name: "الدوائر الكهربائية", ects: 5, formative: 23, midterm: 5, final: 20 },
+            { name: "اللغة الإنكليزية", ects: 4, formative: 34, midterm: 8, final: 45 }
+          ]
+        },
+        en: {
+          title: "Bologna Grade Calculator",
+          subtitle: "Iraq Ministry of Higher Education • ECTS",
+          lang_btn: "عربي",
+          theme_dark: "Dark",
+          theme_light: "Light",
+          tab_courses: "Courses & GPA",
+          tab_needed: "Needed in Final",
+          tab_guide: "Scale & Rules",
+          kpi_gpa: "Semester GPA",
+          kpi_cgpa: "Cumulative CGPA",
+          kpi_ects: "Semester ECTS",
+          kpi_status: "Courses Summary",
+          passed_lbl: "Passed",
+          failed_lbl: "Failed",
+          rename_sem: "Rename",
+          delete_sem: "Delete",
+          new_sem: "+ New Semester",
+          sem_default: "Semester",
+          add_course_title: "Add a Course",
+          edit_course_title: "Edit Course",
+          add_course_hint: "Courses and grades are saved automatically on your device.",
+          mode_detailed: "Detailed 40/10/50",
+          mode_simple: "Direct (/100)",
+          lbl_course_name: "Course Name *",
+          ph_course_name: "e.g., Engineering Math, Programming, Anatomy...",
+          lbl_ects: "Credits (ECTS) *",
+          lbl_direct_score: "Final Grade (0 - 100) *",
+          lbl_formative: "Formative (/40)",
+          lbl_midterm: "Midterm (/10)",
+          lbl_final: "Final Exam (/50)",
+          add_and_save: "Add & Save",
+          save_changes: "Save Changes",
+          cancel: "Cancel",
+          saved_label: "Auto-saved",
+          grace_toggle: "Grace marks (up to 5)",
+          empty_title: "No courses added yet",
+          empty_desc: "Add your courses using the form above. Your grades are calculated and saved automatically in this browser.",
+          load_demo: "Or load a sample (4 courses)",
+          export_csv: "Export Excel (CSV)",
+          print_btn: "Print",
+          backup_json: "Backup (JSON)",
+          restore_json: "Restore",
+          grad_progress: "Graduation Progress (all semesters)",
+          prog_120: "Technical Diploma (120 ECTS)",
+          prog_180: "3-Year Bachelor (180 ECTS)",
+          prog_240: "4-Year Bachelor (240 ECTS)",
+          prog_300: "Architecture / Pharmacy (300 ECTS)",
+          prog_360: "Medicine (360 ECTS)",
+          th_name: "Course",
+          th_ects: "ECTS",
+          th_f: "Form.",
+          th_m: "Mid.",
+          th_fin: "Final",
+          th_total: "Total",
+          th_grade: "Grade",
+          th_actions: "Actions",
+          th_code: "Code",
+          th_range: "Score (%)",
+          th_pts: "Points (5.0)",
+          edit: "Edit",
+          delete: "Delete",
+          confirm: "Confirm",
+          save: "Save",
+          courses_count: (n) => `Saved Courses (${n})`,
+          workload_txt: (h) => `Workload: ${h} hrs`,
+          pt5_txt: (v) => `5.0 scale: ${v}`,
+          before_grace: (v) => `Before grace: ${v}`,
+          grace_used_txt: (u) => `Grace used: ${u} / 5`,
+          grace_off_txt: "Grace marks off",
+          all_sems_txt: (n, e) => `${n} ${n === 1 ? "semester" : "semesters"} • ${e} ECTS`,
+          grad_txt: (done, tot, pct) => `${done} of ${tot} ECTS (${pct}%)`,
+          not_eligible: "Ineligible (<14)",
+          not_eligible_warn: "Formative score is below 14/40 (35% rule) — ineligible for the final exam.",
+          grace_pass: (n) => `Pass w/ grace (+${n})`,
+          needed_title: "Final Exam Target Calculator",
+          needed_sub: "Enter your formative and midterm scores to see what you need in the final exam (out of 50).",
+          entry_rule_short: "Final entry minimum: 14 / 40 (35%)",
+          eligible_ok: "Eligible for final",
+          eligible_no: (diff) => `Short by ${diff} marks`,
+          prefinal_lbl: "Pre-final Total",
+          max_possible_lbl: "Max Possible",
+          req_heading: "Score Needed in Final Exam (/50)",
+          guaranteed: "Guaranteed! (0 / 50)",
+          impossible: (need) => `Impossible (${need} / 50)`,
+          not_elig_short: "Ineligible",
+          scale_title: "Grading Scale — Bologna Process (Iraq)",
+          scale_sub: "Per the Iraqi Ministry of Higher Education Bologna Process guide",
+          rules_title: "Key Official Rules",
+          footer_note: "Your data is stored locally in your browser only — never sent to any external server.",
+          toast_added: "Course added & saved",
+          toast_updated: "Course updated",
+          toast_deleted: "Course deleted",
+          toast_sem_added: "New semester created",
+          toast_csv: "CSV exported successfully",
+          toast_backup: "Backup file downloaded",
+          toast_restored: "Data restored successfully",
+          toast_restore_err: "Invalid backup file",
+          toast_demo: "Loaded 4 sample courses",
+          toast_only_sem: "At least one semester is required",
+          modal_rename_title: "Rename Semester",
+          modal_rename_ph: "e.g., Year 1 — Semester 1",
+          modal_del_course_title: "Delete course?",
+          modal_del_course_msg: (n) => `Remove "${n}"?`,
+          modal_del_sem_title: "Delete semester?",
+          modal_del_sem_msg: (n, c) => `Delete "${n}" and all its courses (${c})?`,
+          print_title: (s) => `Grade Sheet: ${s}`,
+          print_meta: (d) => `Bologna Process (ECTS) • ${d}`,
+          grade_names: {
+            A: "Excellent", B: "Very Good", C: "Good", D: "Satisfactory", E: "Sufficient", FX: "Fail (FX)", F: "Fail"
+          },
+          target_labels: {
+            50: "Sufficient (Pass)", 60: "Satisfactory", 70: "Good", 80: "Very Good", 90: "Excellent"
+          },
+          rules: [
+            { t: "1. Module Breakdown (100 Marks)", d: "40% Formative assessment • 10% Midterm exam • 50% Final exam." },
+            { t: "2. Final Exam Entry Rule", d: "Minimum 35% in formative assessment (14 out of 40) plus attendance." },
+            { t: "3. GPA / CGPA Formula", d: "Sum of (Grade × ECTS credits) divided by total ECTS credits." },
+            { t: "4. Grace / Processing Marks", d: "Up to 5 marks total to lift 45–49 scores to 50 (pass by decision)." },
+            { t: "5. Credits & Workload (SWL)", d: "30 ECTS/semester • 60/year • 240 for a 4-year bachelor's (1 ECTS = 25 hrs)." }
+          ],
+          demo_courses: [
+            { name: "Engineering Mathematics", ects: 6, formative: 31, midterm: 8, final: 40 },
+            { name: "Structured Programming", ects: 6, formative: 35, midterm: 9, final: 44 },
+            { name: "Electric Circuits", ects: 5, formative: 23, midterm: 5, final: 20 },
+            { name: "English Language", ects: 4, formative: 34, midterm: 8, final: 45 }
+          ]
+        }
+      };
+
+      const GRADES = [
+        { code: "A", min: 90, range: "90 – 100", pt5: 5.0, badge: "badge-ok" },
+        { code: "B", min: 80, range: "80 – 89", pt5: 4.0, badge: "badge-brand" },
+        { code: "C", min: 70, range: "70 – 79", pt5: 3.0, badge: "badge-brand" },
+        { code: "D", min: 60, range: "60 – 69", pt5: 2.0, badge: "badge-warn" },
+        { code: "E", min: 50, range: "50 – 59", pt5: 1.0, badge: "badge-warn" },
+        { code: "FX", min: 45, range: "45 – 49", pt5: 0.0, badge: "badge-bad" },
+        { code: "F", min: 0, range: "0 – 44", pt5: 0.0, badge: "badge-bad" }
+      ];
+
+      function uid(p) { return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+      function clamp(v, min, max) { const n = Number(v); return Number.isNaN(n) ? min : Math.min(max, Math.max(min, n)); }
+      function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+      function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function t() { return I18N[state.lang] || I18N.ar; }
+
+      function getGrade(score) {
+        if (score >= 90) return GRADES[0];
+        if (score >= 80) return GRADES[1];
+        if (score >= 70) return GRADES[2];
+        if (score >= 60) return GRADES[3];
+        if (score >= 50) return GRADES[4];
+        if (score >= 45) return GRADES[5];
+        return GRADES[6];
+      }
+
+      function defaultState() {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const semId = "sem_1";
+        return {
+          lang: "ar",
+          theme: prefersDark ? "dark" : "light",
+          tab: "courses",
+          inputMode: "detailed",
+          applyGrace: false,
+          programEcts: 240,
+          activeSemesterId: semId,
+          semesters: [{ id: semId, name: "الفصل الأول", courses: [] }],
+          lastSavedAt: null
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(defaultState(), parsed);
+          if (!Array.isArray(merged.semesters) || merged.semesters.length === 0) {
+            merged.semesters = [{ id: "sem_1", name: merged.lang === "en" ? "Semester 1" : "الفصل الأول", courses: [] }];
+            merged.activeSemesterId = "sem_1";
+          }
+          if (!merged.semesters.some((s) => s.id === merged.activeSemesterId)) {
+            merged.activeSemesterId = merged.semesters[0].id;
+          }
+          return merged;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let editingCourseId = null;
+
+      function saveState() {
+        state.lastSavedAt = Date.now();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        updateSavedBadge();
+      }
+
+      function updateSavedBadge() {
+        const el = document.getElementById("lbl-saved");
+        if (!el) return;
+        const txt = t().saved_label;
+        if (state.lastSavedAt) {
+          const d = new Date(state.lastSavedAt);
+          const hh = String(d.getHours()).padStart(2, "0");
+          const mm = String(d.getMinutes()).padStart(2, "0");
+          el.textContent = `${txt} • ${hh}:${mm}`;
+        } else {
+          el.textContent = txt;
+        }
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+      }
+
+      // Custom Modal helper
+      let modalConfirmCb = null;
+      function openModal({ title, bodyHtml, confirmText, danger, onConfirm }) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = bodyHtml;
+        document.getElementById("modal-cancel").textContent = t().cancel;
+        const cBtn = document.getElementById("modal-confirm");
+        cBtn.textContent = confirmText || t().confirm;
+        cBtn.style.backgroundColor = danger ? "var(--bad)" : "var(--brand)";
+        cBtn.style.color = danger ? "#ffffff" : "var(--brand-ink)";
+        modalConfirmCb = onConfirm;
+        document.getElementById("modal-backdrop").classList.remove("hidden");
+        const input = document.getElementById("modal-input");
+        if (input) { setTimeout(() => { input.focus(); input.select(); }, 30); }
+      }
+      function closeModal() {
+        document.getElementById("modal-backdrop").classList.add("hidden");
+        modalConfirmCb = null;
+      }
+      document.getElementById("modal-cancel").addEventListener("click", closeModal);
+      document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modal-backdrop") closeModal();
+      });
+      document.getElementById("modal-confirm").addEventListener("click", () => {
+        const cb = modalConfirmCb;
+        if (cb) cb();
+        closeModal();
+      });
+
+      function activeSemester() {
+        return state.semesters.find((s) => s.id === state.activeSemesterId) || state.semesters[0];
+      }
+
+      // Evaluate courses for a semester (exact Iraqi Bologna rules)
+      function evaluateCourses(courses, applyGrace) {
+        const items = courses.map((c) => {
+          const ects = Math.max(0, Number(c.ects) || 0);
+          let eligible = true;
+          let rawTotal = 0;
+
+          if (c.mode === "simple") {
+            rawTotal = r2(clamp(c.score, 0, 100));
+            eligible = true;
+          } else {
+            const f = clamp(c.formative, 0, 40);
+            const m = clamp(c.midterm, 0, 10);
+            const fin = clamp(c.final, 0, 50);
+            eligible = f >= 14;
+            rawTotal = eligible ? r2(f + m + fin) : r2(f + m);
+          }
+
+          return { course: c, ects, eligible, rawTotal, effTotal: rawTotal, grace: 0 };
+        });
+
+        let graceRem = 5;
+        let graceUsed = 0;
+
+        if (applyGrace) {
+          const cands = items
+            .filter((x) => x.eligible && x.rawTotal >= 45 && x.rawTotal < 50)
+            .sort((a, b) => (50 - a.rawTotal) - (50 - b.rawTotal));
+          for (const x of cands) {
+            const need = r2(50 - x.rawTotal);
+            if (need <= graceRem) {
+              x.effTotal = 50;
+              x.grace = need;
+              graceRem = r2(graceRem - need);
+              graceUsed = r2(graceUsed + need);
+            }
+          }
+        }
+
+        let wSum = 0, wRaw = 0, wPt5 = 0, totalEcts = 0, passed = 0, failed = 0;
+        for (const x of items) {
+          const g = getGrade(x.effTotal);
+          x.grade = g;
+          x.passed = x.eligible && x.effTotal >= 50;
+          if (x.ects > 0) {
+            wSum += x.effTotal * x.ects;
+            wRaw += x.rawTotal * x.ects;
+            wPt5 += g.pt5 * x.ects;
+            totalEcts += x.ects;
+          }
+          if (x.passed) passed++; else failed++;
+        }
+
+        return {
+          items,
+          gpa: totalEcts > 0 ? wSum / totalEcts : 0,
+          gpaRaw: totalEcts > 0 ? wRaw / totalEcts : 0,
+          pt5: totalEcts > 0 ? wPt5 / totalEcts : 0,
+          totalEcts,
+          weightedSum: wSum,
+          passed,
+          failed,
+          graceUsed
+        };
+      }
+
+      // Compute CGPA across ALL saved semesters
+      function computeAllSemesters() {
+        let totalW = 0, totalE = 0, totalPt5 = 0;
+        for (const sem of state.semesters) {
+          const ev = evaluateCourses(sem.courses || [], state.applyGrace);
+          totalW += ev.weightedSum;
+          totalE += ev.totalEcts;
+          totalPt5 += ev.pt5 * ev.totalEcts;
+        }
+        return {
+          cgpa: totalE > 0 ? totalW / totalE : 0,
+          totalEcts: totalE,
+          pt5: totalE > 0 ? totalPt5 / totalE : 0,
+          semCount: state.semesters.length
+        };
+      }
+
+      // Apply theme & language
+      function applyAppearance() {
+        const html = document.documentElement;
+        html.setAttribute("data-theme", state.theme);
+        html.setAttribute("lang", state.lang);
+        html.setAttribute("dir", state.lang === "ar" ? "rtl" : "ltr");
+
+        const dict = t();
+        document.getElementById("t-title").textContent = dict.title;
+        document.getElementById("t-subtitle").textContent = dict.subtitle;
+        document.getElementById("lbl-lang").textContent = dict.lang_btn;
+
+        const isDark = state.theme === "dark";
+        document.getElementById("lbl-theme").textContent = isDark ? dict.theme_light : dict.theme_dark;
+        document.getElementById("icon-theme").innerHTML = isDark
+          ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+          : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (typeof dict[key] === "string") el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-opt]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-opt");
+          if (typeof dict[key] === "string") el.textContent = dict[key];
+        });
+        document.getElementById("f-name").placeholder = dict.ph_course_name;
+        document.getElementById("form-heading").textContent = editingCourseId ? dict.edit_course_title : dict.add_course_title;
+        document.getElementById("lbl-submit-course").textContent = editingCourseId ? dict.save_changes : dict.add_and_save;
+        updateSavedBadge();
+      }
+
+      function renderTabs() {
+        document.querySelectorAll("[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+        ["courses", "needed", "guide"].forEach((id) => {
+          document.getElementById("view-" + id).classList.toggle("hidden", state.tab !== id);
+        });
+      }
+
+      function renderFormMode() {
+        const detBtn = document.getElementById("mode-detailed");
+        const simBtn = document.getElementById("mode-simple");
+        const detWrap = document.getElementById("detailed-grade-wrap");
+        const simWrap = document.getElementById("simple-grade-wrap");
+        const nameWrap = document.getElementById("f-name").parentElement;
+
+        if (state.inputMode === "detailed") {
+          detBtn.style.backgroundColor = "var(--brand)";
+          detBtn.style.color = "var(--brand-ink)";
+          simBtn.style.backgroundColor = "transparent";
+          simBtn.style.color = "var(--ink-muted)";
+          detWrap.classList.remove("hidden");
+          simWrap.classList.add("hidden");
+          nameWrap.classList.remove("sm:col-span-6");
+          nameWrap.classList.add("sm:col-span-10");
+        } else {
+          simBtn.style.backgroundColor = "var(--brand)";
+          simBtn.style.color = "var(--brand-ink)";
+          detBtn.style.backgroundColor = "transparent";
+          detBtn.style.color = "var(--ink-muted)";
+          detWrap.classList.add("hidden");
+          simWrap.classList.remove("hidden");
+          nameWrap.classList.remove("sm:col-span-10");
+          nameWrap.classList.add("sm:col-span-6");
+        }
+        renderFormPreview();
+      }
+
+      function renderFormPreview() {
+        const dict = t();
+        const pv = document.getElementById("form-preview");
+        if (state.inputMode === "simple") {
+          const raw = document.getElementById("f-score").value;
+          if (raw === "") { pv.innerHTML = ""; return; }
+          const sc = r2(clamp(raw, 0, 100));
+          const g = getGrade(sc);
+          pv.innerHTML = `<span class="badge ${g.badge}">${g.code} • ${dict.grade_names[g.code]}</span> <span class="tabular-nums font-bold" style="color: var(--ink);">${sc} / 100</span>`;
+          return;
+        }
+        const fVal = document.getElementById("f-formative").value;
+        const mVal = document.getElementById("f-midterm").value;
+        const finVal = document.getElementById("f-final").value;
+        if (fVal === "" && mVal === "" && finVal === "") { pv.innerHTML = ""; return; }
+        const f = clamp(fVal || 0, 0, 40);
+        const m = clamp(mVal || 0, 0, 10);
+        const fin = clamp(finVal || 0, 0, 50);
+        if (fVal !== "" && f < 14) {
+          pv.innerHTML = `<span class="badge badge-bad">${dict.not_eligible}</span> <span>${dict.not_eligible_warn}</span>`;
+          return;
+        }
+        const total = r2(f + m + fin);
+        const g = getGrade(total);
+        pv.innerHTML = `<span class="badge ${g.badge}">${g.code} • ${dict.grade_names[g.code]}</span> <span class="tabular-nums font-bold" style="color: var(--ink);">${total} / 100</span>`;
+      }
+
+      function renderCoursesView() {
+        const dict = t();
+        const sem = activeSemester();
+        const ev = evaluateCourses(sem.courses || [], state.applyGrace);
+        const all = computeAllSemesters();
+
+        // KPIs
+        document.getElementById("kpi-gpa").textContent = ev.gpa.toFixed(2);
+        const gb = document.getElementById("kpi-gpa-badge");
+        if (ev.totalEcts > 0) {
+          const gi = getGrade(ev.gpa);
+          gb.className = `badge ${gi.badge}`;
+          gb.textContent = `${gi.code} • ${dict.grade_names[gi.code]}`;
+        } else {
+          gb.className = "badge badge-muted";
+          gb.textContent = "—";
+        }
+        document.getElementById("kpi-gpa-sub").textContent =
+          state.applyGrace && ev.graceUsed > 0
+            ? `${dict.before_grace(ev.gpaRaw.toFixed(2))} • ${dict.pt5_txt(ev.pt5.toFixed(3))}`
+            : dict.pt5_txt(ev.pt5.toFixed(3));
+
+        document.getElementById("kpi-cgpa").textContent = all.cgpa.toFixed(2);
+        const cb = document.getElementById("kpi-cgpa-badge");
+        if (all.totalEcts > 0) {
+          const ci = getGrade(all.cgpa);
+          cb.className = `badge ${ci.badge}`;
+          cb.textContent = `${ci.code} • ${dict.grade_names[ci.code]}`;
+        } else {
+          cb.className = "badge badge-muted";
+          cb.textContent = "—";
+        }
+        document.getElementById("kpi-cgpa-sub").textContent = dict.all_sems_txt(all.semCount, all.totalEcts);
+
+        document.getElementById("kpi-ects").textContent = ev.totalEcts;
+        document.getElementById("kpi-ects-sub").textContent = dict.workload_txt(ev.totalEcts * 25);
+
+        document.getElementById("kpi-passed").textContent = ev.passed;
+        const fw = document.getElementById("kpi-failed-wrap");
+        if (ev.failed > 0) {
+          fw.classList.remove("hidden");
+          document.getElementById("kpi-failed").textContent = ev.failed;
+        } else {
+          fw.classList.add("hidden");
+        }
+        document.getElementById("kpi-grace-sub").textContent = state.applyGrace
+          ? dict.grace_used_txt(ev.graceUsed)
+          : dict.grace_off_txt;
+
+        // Semester Chips
+        const chipsEl = document.getElementById("semester-chips");
+        chipsEl.innerHTML = state.semesters.map((s) => `
+          <button type="button" data-sem-id="${s.id}" class="sem-chip px-3.5 py-1.5 text-xs ${s.id === sem.id ? 'active' : ''}">
+            ${esc(s.name)} <span class="opacity-75 tabular-nums">(${(s.courses || []).length})</span>
+          </button>
+        `).join("") + `<button type="button" id="btn-add-sem" class="sem-chip px-3.5 py-1.5 text-xs font-bold">${dict.new_sem}</button>`;
+
+        chipsEl.querySelectorAll("[data-sem-id]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.activeSemesterId = b.dataset.semId;
+            cancelEdit();
+            saveState();
+            renderCoursesView();
+          });
+        });
+        document.getElementById("btn-add-sem").addEventListener("click", () => {
+          const id = uid("sem");
+          state.semesters.push({
+            id,
+            name: `${dict.sem_default} ${state.semesters.length + 1}`,
+            courses: []
+          });
+          state.activeSemesterId = id;
+          cancelEdit();
+          saveState();
+          renderCoursesView();
+          toast(dict.toast_sem_added);
+        });
+
+        // Form mode & toggle
+        renderFormMode();
+        document.getElementById("toggle-grace").checked = !!state.applyGrace;
+
+        // List header
+        document.getElementById("courses-list-title").textContent = dict.courses_count(ev.items.length);
+
+        const headEl = document.getElementById("courses-head");
+        headEl.innerHTML = `
+          <div>${dict.th_name}</div>
+          <div class="text-center">${dict.th_ects}</div>
+          <div class="text-center">${dict.th_f}</div>
+          <div class="text-center">${dict.th_m}</div>
+          <div class="text-center">${dict.th_fin}</div>
+          <div class="text-center">${dict.th_total}</div>
+          <div class="text-center">${dict.th_grade}</div>
+          <div class="text-center no-print">${dict.th_actions}</div>
+        `;
+
+        const bodyEl = document.getElementById("courses-body");
+        const emptyEl = document.getElementById("courses-empty");
+
+        if (ev.items.length === 0) {
+          bodyEl.innerHTML = "";
+          emptyEl.classList.remove("hidden");
+          headEl.classList.add("md:hidden");
+        } else {
+          emptyEl.classList.add("hidden");
+          headEl.classList.remove("md:hidden");
+          bodyEl.innerHTML = ev.items.map((x) => {
+            const c = x.course;
+            const isSimple = c.mode === "simple";
+            const badgeCls = !x.eligible ? "badge-bad" : (x.grace > 0 ? "badge-warn" : x.grade.badge);
+            const codeTxt = !x.eligible ? "F" : (x.grace > 0 ? "E" : x.grade.code);
+            const labelTxt = !x.eligible ? dict.not_eligible : (x.grace > 0 ? dict.grace_pass(x.grace) : dict.grade_names[x.grade.code]);
+
+            return `
+              <div class="p-3.5 md:px-4 md:py-3 grid grid-cols-1 md:grid-cols-[2.2fr_0.7fr_0.8fr_0.8fr_0.8fr_0.85fr_1.2fr_82px] gap-2 md:items-center">
+                <div class="flex items-start justify-between gap-2 md:block">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold truncate">${esc(c.name)}</div>
+                    ${!x.eligible ? `<div class="text-xs mt-0.5" style="color: var(--bad);">${dict.not_eligible_warn}</div>` : ""}
+                  </div>
+                  <span class="md:hidden badge ${badgeCls} shrink-0">${codeTxt} • ${labelTxt}</span>
+                </div>
+
+                <div class="grid grid-cols-4 md:contents gap-2 text-xs sm:text-sm tabular-nums">
+                  <div class="text-center"><span class="md:hidden block text-xs text-muted">${dict.th_ects}</span><span class="font-semibold">${x.ects}</span></div>
+                  <div class="text-center"><span class="md:hidden block text-xs text-muted">${dict.th_f}</span>${isSimple ? "—" : c.formative}</div>
+                  <div class="text-center"><span class="md:hidden block text-xs text-muted">${dict.th_m}</span>${isSimple ? "—" : c.midterm}</div>
+                  <div class="text-center"><span class="md:hidden block text-xs text-muted">${dict.th_fin}</span>${isSimple ? "—" : (!x.eligible ? "—" : c.final)}</div>
+                </div>
+
+                <div class="flex items-center justify-between md:justify-center gap-2 pt-1 md:pt-0">
+                  <div class="flex items-center gap-1.5 md:flex-col md:gap-0">
+                    <span class="md:hidden text-xs text-muted">${dict.th_total}:</span>
+                    <span class="text-sm sm:text-base font-bold tabular-nums">${x.effTotal}</span>
+                    ${x.grace > 0 ? `<span class="text-xs text-muted line-through tabular-nums">${x.rawTotal}</span>` : ""}
+                  </div>
+                  <div class="flex items-center gap-1.5 md:hidden no-print">
+                    <button type="button" data-edit="${c.id}" class="btn-ghost px-2.5 py-1 text-xs">${dict.edit}</button>
+                    <button type="button" data-del="${c.id}" class="btn-ghost px-2.5 py-1 text-xs" style="color: var(--bad);">${dict.delete}</button>
+                  </div>
+                </div>
+
+                <div class="hidden md:flex justify-center">
+                  <span class="badge ${badgeCls}">${codeTxt} • ${labelTxt}</span>
+                </div>
+
+                <div class="hidden md:flex items-center justify-center gap-1 no-print">
+                  <button type="button" data-edit="${c.id}" title="${dict.edit}" class="p-1.5 rounded-lg text-muted hover:text-[var(--brand)] cursor-pointer" style="background: transparent; border: none;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  </button>
+                  <button type="button" data-del="${c.id}" title="${dict.delete}" class="p-1.5 rounded-lg text-muted hover:text-[var(--bad)] cursor-pointer" style="background: transparent; border: none;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          bodyEl.querySelectorAll("[data-edit]").forEach((btn) => {
+            btn.addEventListener("click", () => startEditCourse(btn.dataset.edit));
+          });
+          bodyEl.querySelectorAll("[data-del]").forEach((btn) => {
+            btn.addEventListener("click", () => confirmDeleteCourse(btn.dataset.del));
+          });
+        }
+
+        // Graduation progress
+        const progSel = document.getElementById("sel-program-ects");
+        progSel.value = String(state.programEcts || 240);
+        const tot = Number(state.programEcts) || 240;
+        const pct = Math.min(100, Math.round((all.totalEcts / tot) * 100));
+        document.getElementById("grad-ects-text").textContent = dict.grad_txt(all.totalEcts, tot, pct);
+        document.getElementById("grad-bar").style.width = pct + "%";
+
+        // Print summary
+        document.getElementById("print-title").textContent = dict.print_title(sem.name);
+        document.getElementById("print-meta").textContent = dict.print_meta(new Date().toLocaleDateString(state.lang === "ar" ? "ar-IQ" : "en-US"));
+        document.getElementById("print-gpa").textContent = `GPA: ${ev.gpa.toFixed(2)} / 100`;
+        document.getElementById("print-cgpa").textContent = `CGPA: ${all.cgpa.toFixed(2)} / 100`;
+      }
+
+      function startEditCourse(id) {
+        const sem = activeSemester();
+        const c = (sem.courses || []).find((x) => x.id === id);
+        if (!c) return;
+        editingCourseId = c.id;
+        state.inputMode = c.mode === "simple" ? "simple" : "detailed";
+        document.getElementById("f-name").value = c.name;
+        document.getElementById("f-ects").value = c.ects;
+        document.getElementById("f-formative").value = c.formative ?? "";
+        document.getElementById("f-midterm").value = c.midterm ?? "";
+        document.getElementById("f-final").value = c.final ?? "";
+        document.getElementById("f-score").value = c.score ?? "";
+        document.getElementById("form-heading").textContent = t().edit_course_title;
+        document.getElementById("lbl-submit-course").textContent = t().save_changes;
+        document.getElementById("btn-cancel-edit").classList.remove("hidden");
+        renderFormMode();
+        document.getElementById("course-form").scrollIntoView({ behavior: "smooth", block: "center" });
+        document.getElementById("f-name").focus();
+      }
+
+      function cancelEdit() {
+        editingCourseId = null;
+        document.getElementById("f-name").value = "";
+        document.getElementById("f-ects").value = 5;
+        document.getElementById("f-formative").value = "";
+        document.getElementById("f-midterm").value = "";
+        document.getElementById("f-final").value = "";
+        document.getElementById("f-score").value = "";
+        document.getElementById("form-heading").textContent = t().add_course_title;
+        document.getElementById("lbl-submit-course").textContent = t().add_and_save;
+        document.getElementById("btn-cancel-edit").classList.add("hidden");
+        renderFormPreview();
+      }
+
+      function confirmDeleteCourse(id) {
+        const sem = activeSemester();
+        const c = (sem.courses || []).find((x) => x.id === id);
+        if (!c) return;
+        const dict = t();
+        openModal({
+          title: dict.modal_del_course_title,
+          bodyHtml: `<p class="text-muted">${esc(dict.modal_del_course_msg(c.name))}</p>`,
+          confirmText: dict.delete,
+          danger: true,
+          onConfirm: () => {
+            sem.courses = sem.courses.filter((x) => x.id !== id);
+            if (editingCourseId === id) cancelEdit();
+            saveState();
+            renderCoursesView();
+            toast(dict.toast_deleted);
+          }
+        });
+      }
+
+      // ================= TAB 2: NEEDED =================
+      function renderNeededView() {
+        const dict = t();
+        const f = Number(document.getElementById("n-formative").value);
+        const m = Number(document.getElementById("n-midterm").value);
+        document.getElementById("n-formative-val").textContent = f;
+        document.getElementById("n-midterm-val").textContent = m;
+        const elig = f >= 14;
+        const eb = document.getElementById("n-elig-badge");
+        eb.className = `badge ${elig ? 'badge-ok' : 'badge-bad'}`;
+        eb.textContent = elig ? dict.eligible_ok : dict.eligible_no(r2(14 - f));
+
+        const pre = r2(f + m);
+        document.getElementById("n-prefinal").textContent = pre;
+        document.getElementById("n-max").textContent = elig ? r2(pre + 50) : pre;
+
+        const warn = document.getElementById("n-warn");
+        if (!elig) {
+          warn.classList.remove("hidden");
+          warn.textContent = dict.not_eligible_warn;
+        } else {
+          warn.classList.add("hidden");
+        }
+
+        const targets = [
+          { score: 50, code: "E" },
+          { score: 60, code: "D" },
+          { score: 70, code: "C" },
+          { score: 80, code: "B" },
+          { score: 90, code: "A" }
+        ];
+
+        document.getElementById("n-rows").innerHTML = targets.map((tg) => {
+          const need = r2(tg.score - pre);
+          let status = "", w = 0, col = "var(--brand)";
+          if (!elig) {
+            status = `<span class="badge badge-bad">${dict.not_elig_short}</span>`;
+          } else if (need <= 0) {
+            status = `<span class="badge badge-ok">${dict.guaranteed}</span>`;
+            w = 100; col = "var(--ok)";
+          } else if (need > 50) {
+            status = `<span class="badge badge-muted">${dict.impossible(need)}</span>`;
+            w = 100; col = "var(--line)";
+          } else {
+            const p = Math.round((need / 50) * 100);
+            status = `<span class="text-sm font-bold tabular-nums">${need} <span class="text-xs font-normal text-muted">/ 50 (${p}%)</span></span>`;
+            w = p;
+            col = p <= 55 ? "var(--ok)" : p <= 80 ? "var(--brand)" : "var(--warn)";
+          }
+          return `
+            <div class="soft-box p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-brand">${tg.code}</span>
+                  <span class="text-sm font-bold">${dict.target_labels[tg.score]}</span>
+                  <span class="text-xs text-muted tabular-nums">(${tg.score}+)</span>
+                </div>
+                ${status}
+              </div>
+              <div class="progress-track h-1.5 w-full">
+                <div class="progress-fill" style="width:${w}%; background-color:${col};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // ================= TAB 3: GUIDE =================
+      function renderGuideView() {
+        const dict = t();
+        document.getElementById("guide-table-body").innerHTML = GRADES.map((g) => `
+          <tr>
+            <td class="px-4 py-2.5"><span class="badge ${g.badge}">${g.code}</span></td>
+            <td class="px-4 py-2.5 font-semibold">${dict.grade_names[g.code]}</td>
+            <td class="px-4 py-2.5 text-center tabular-nums">${g.range}</td>
+            <td class="px-4 py-2.5 text-center tabular-nums">${g.pt5.toFixed(1)}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("guide-rules-list").innerHTML = dict.rules.map((r) => `
+          <div class="soft-box p-3.5 space-y-1">
+            <div class="font-bold text-xs sm:text-sm">${r.t}</div>
+            <p class="text-xs text-muted leading-relaxed">${r.d}</p>
+          </div>
+        `).join("");
+      }
+
+      function renderAll() {
+        applyAppearance();
+        renderTabs();
+        renderCoursesView();
+        renderNeededView();
+        renderGuideView();
+      }
+
+      // ================= EVENTS =================
+      document.getElementById("btn-lang").addEventListener("click", () => {
+        state.lang = state.lang === "ar" ? "en" : "ar";
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyAppearance();
+      });
+
+      document.querySelectorAll("[data-tab]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.tab = b.dataset.tab;
+          saveState();
+          renderTabs();
+        });
+      });
+
+      document.getElementById("mode-detailed").addEventListener("click", () => {
+        state.inputMode = "detailed";
+        saveState();
+        renderFormMode();
+      });
+
+      document.getElementById("mode-simple").addEventListener("click", () => {
+        state.inputMode = "simple";
+        saveState();
+        renderFormMode();
+      });
+
+      ["f-formative", "f-midterm", "f-final", "f-score"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderFormPreview);
+      });
+
+      document.getElementById("btn-cancel-edit").addEventListener("click", cancelEdit);
+
+      document.getElementById("course-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("f-name").value.trim();
+        if (!name) return;
+        const ects = Math.max(1, Math.min(30, Number(document.getElementById("f-ects").value) || 5));
+        const sem = activeSemester();
+        if (!sem.courses) sem.courses = [];
+
+        const data = state.inputMode === "simple"
+          ? { mode: "simple", name, ects, score: clamp(document.getElementById("f-score").value, 0, 100) }
+          : {
+              mode: "detailed",
+              name,
+              ects,
+              formative: clamp(document.getElementById("f-formative").value, 0, 40),
+              midterm: clamp(document.getElementById("f-midterm").value, 0, 10),
+              final: clamp(document.getElementById("f-final").value, 0, 50)
+            };
+
+        if (editingCourseId) {
+          const idx = sem.courses.findIndex((x) => x.id === editingCourseId);
+          if (idx >= 0) sem.courses[idx] = Object.assign({ id: editingCourseId }, data);
+          cancelEdit();
+          toast(t().toast_updated);
+        } else {
+          sem.courses.push(Object.assign({ id: uid("c") }, data));
+          cancelEdit();
+          toast(t().toast_added);
+        }
+
+        saveState();
+        renderCoursesView();
+        document.getElementById("f-name").focus();
+      });
+
+      document.getElementById("toggle-grace").addEventListener("change", (e) => {
+        state.applyGrace = e.target.checked;
+        saveState();
+        renderCoursesView();
+      });
+
+      document.getElementById("btn-rename-sem").addEventListener("click", () => {
+        const sem = activeSemester();
+        const dict = t();
+        openModal({
+          title: dict.modal_rename_title,
+          bodyHtml: `<input id="modal-input" type="text" class="field" value="${esc(sem.name)}" placeholder="${esc(dict.modal_rename_ph)}" />`,
+          confirmText: dict.save,
+          danger: false,
+          onConfirm: () => {
+            const val = document.getElementById("modal-input").value.trim();
+            if (val) {
+              sem.name = val;
+              saveState();
+              renderCoursesView();
+            }
+          }
+        });
+      });
+
+      document.getElementById("btn-delete-sem").addEventListener("click", () => {
+        const dict = t();
+        if (state.semesters.length <= 1) {
+          toast(dict.toast_only_sem);
+          return;
+        }
+        const sem = activeSemester();
+        openModal({
+          title: dict.modal_del_sem_title,
+          bodyHtml: `<p class="text-muted">${esc(dict.modal_del_sem_msg(sem.name, (sem.courses || []).length))}</p>`,
+          confirmText: dict.delete,
+          danger: true,
+          onConfirm: () => {
+            state.semesters = state.semesters.filter((s) => s.id !== sem.id);
+            state.activeSemesterId = state.semesters[0].id;
+            cancelEdit();
+            saveState();
+            renderCoursesView();
+          }
+        });
+      });
+
+      document.getElementById("btn-load-demo").addEventListener("click", () => {
+        const sem = activeSemester();
+        const dict = t();
+        sem.courses = dict.demo_courses.map((c) => Object.assign({ id: uid("c"), mode: "detailed" }, c));
+        saveState();
+        renderCoursesView();
+        toast(dict.toast_demo);
+      });
+
+      document.getElementById("sel-program-ects").addEventListener("change", (e) => {
+        state.programEcts = Number(e.target.value) || 240;
+        saveState();
+        renderCoursesView();
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const dict = t();
+        const sem = activeSemester();
+        const ev = evaluateCourses(sem.courses || [], state.applyGrace);
+        const lines = [];
+        lines.push([dict.th_name, dict.th_ects, dict.th_f, dict.th_m, dict.th_fin, dict.th_total, dict.th_code, dict.th_grade].join(","));
+        ev.items.forEach((x) => {
+          const c = x.course;
+          const isSim = c.mode === "simple";
+          const code = !x.eligible ? "F" : (x.grace > 0 ? "E" : x.grade.code);
+          const lbl = !x.eligible ? dict.not_eligible : (x.grace > 0 ? dict.grace_pass(x.grace) : dict.grade_names[x.grade.code]);
+          lines.push([
+            `"${String(c.name).replace(/"/g, '""')}"`,
+            x.ects,
+            isSim ? "-" : c.formative,
+            isSim ? "-" : c.midterm,
+            isSim ? "-" : c.final,
+            x.effTotal,
+            code,
+            `"${lbl}"`
+          ].join(","));
+        });
+        lines.push("");
+        lines.push(`${dict.kpi_gpa},${ev.gpa.toFixed(2)}`);
+        lines.push(`${dict.kpi_ects},${ev.totalEcts}`);
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "bologna-grades.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast(dict.toast_csv);
+      });
+
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      document.getElementById("btn-backup").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "bologna-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast(t().toast_backup);
+      });
+
+      document.getElementById("input-restore").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed.semesters) || parsed.semesters.length === 0) throw new Error("bad");
+            state = Object.assign(defaultState(), parsed);
+            saveState();
+            cancelEdit();
+            renderAll();
+            toast(t().toast_restored);
+          } catch (err) {
+            toast(t().toast_restore_err);
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      ["n-formative", "n-midterm"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderNeededView);
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
